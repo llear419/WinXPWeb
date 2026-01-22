@@ -7,6 +7,7 @@ import { Power, LogOut } from "lucide-react";
 export function Taskbar() {
   const { windows, activeWindowId, focusWindow, minimizeWindow, openWindow } = useWindowManager();
   const [isStartOpen, setIsStartOpen] = useState(false);
+  const [isProgramsOpen, setIsProgramsOpen] = useState(false);
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
@@ -19,6 +20,19 @@ export function Taskbar() {
       minimizeWindow(id);
     } else {
       focusWindow(id);
+    }
+  };
+
+  const getTaskIcon = (type: string) => {
+    switch (type) {
+      case 'notepad': return "https://img.icons8.com/color/48/notepad.png";
+      case 'game': return "https://img.icons8.com/color/48/bomb.png";
+      case 'terminal': return "https://img.icons8.com/color/48/run-command.png";
+      case 'control-panel': return "https://img.icons8.com/color/48/control-panel.png";
+      case 'email': return "https://img.icons8.com/color/48/ms-outlook.png";
+      case 'printers': return "https://img.icons8.com/color/48/printer-door-open.png";
+      case 'browser': return "https://img.icons8.com/color/48/internet-explorer.png";
+      default: return "https://img.icons8.com/color/48/opened-folder.png";
     }
   };
 
@@ -39,9 +53,9 @@ export function Taskbar() {
               transition={{ duration: 0.15 }}
               className="fixed bottom-[32px] left-0 z-50 xp-start-menu w-[380px] h-[480px] flex flex-col font-sans"
             >
-              <div className="xp-start-header h-14 flex items-center px-2 gap-3 shadow-md relative z-10">
+              <div className="xp-start-header h-14 flex items-center px-2 gap-3 shadow-md relative z-10 cursor-pointer" onClick={() => openWindow('control-panel', 'Control Panel')}>
                 <div className="w-10 h-10 bg-white rounded-full border-2 border-white/40 overflow-hidden shadow-sm flex items-center justify-center">
-                  <img src="https://img.icons8.com/fluency/48/user-male-circle.png" alt="User" />
+                  <img src="https://img.icons8.com/fluency/48/user-male-circle.png" alt="User" id="start-profile-pic" />
                 </div>
                 <span className="text-white font-bold text-lg drop-shadow-md">Administrator</span>
               </div>
@@ -60,7 +74,7 @@ export function Taskbar() {
                     label="E-mail" 
                     sub="Outlook Express"
                     bold
-                    onClick={() => { openWindow('notepad', 'Email Draft'); setIsStartOpen(false); }}
+                    onClick={() => { openWindow('email', 'Outlook Express'); setIsStartOpen(false); }}
                   />
                   
                   <div className="h-[1px] bg-gray-200 my-1 mx-2"></div>
@@ -76,8 +90,24 @@ export function Taskbar() {
                     onClick={() => { openWindow('game', 'Minesweeper'); setIsStartOpen(false); }}
                   />
                   
-                  <div className="mt-auto p-2 text-center text-xs text-gray-500 hover:bg-[#2f71cd] hover:text-white cursor-pointer rounded">
-                    All Programs <span className="text-[10px] ml-1">▶</span>
+                  <div className="relative mt-auto">
+                    <div 
+                      className={`p-2 text-center text-xs text-gray-500 hover:bg-[#2f71cd] hover:text-white cursor-pointer rounded flex items-center justify-center gap-1 ${isProgramsOpen ? 'bg-[#2f71cd] text-white' : ''}`}
+                      onMouseEnter={() => setIsProgramsOpen(true)}
+                    >
+                      All Programs <span className="text-[10px] ml-1">▶</span>
+                    </div>
+                    {isProgramsOpen && (
+                      <div 
+                        className="fixed bottom-[80px] left-[380px] z-[60] bg-[#f0f0f0] border-2 border-[#ea8d3b] shadow-xl w-[200px] p-1 flex flex-col gap-1"
+                        onMouseLeave={() => setIsProgramsOpen(false)}
+                      >
+                        <StartMenuItemSmall icon="https://img.icons8.com/color/48/bomb.png" label="Games" hasArrow />
+                        <StartMenuItemSmall icon="https://img.icons8.com/color/48/paint-palette.png" label="Accessories" hasArrow />
+                        <StartMenuItemSmall icon="https://img.icons8.com/color/48/run-command.png" label="Command Prompt" onClick={() => { openWindow('terminal', 'Command Prompt'); setIsStartOpen(false); setIsProgramsOpen(false); }} />
+                        <StartMenuItemSmall icon="https://img.icons8.com/color/48/internet-explorer.png" label="Internet Explorer" onClick={() => { openWindow('browser', 'Internet Explorer'); setIsStartOpen(false); setIsProgramsOpen(false); }} />
+                      </div>
+                    )}
                   </div>
                 </div>
                 
@@ -115,10 +145,12 @@ export function Taskbar() {
                   <StartMenuItemSmall 
                     icon="https://img.icons8.com/color/48/control-panel.png" 
                     label="Control Panel" 
+                    onClick={() => { openWindow('control-panel', 'Control Panel'); setIsStartOpen(false); }}
                   />
                   <StartMenuItemSmall 
                     icon="https://img.icons8.com/color/48/printer-door-open.png" 
                     label="Printers and Faxes" 
+                    onClick={() => { openWindow('printers', 'Printers and Faxes'); setIsStartOpen(false); }}
                   />
                   
                   <div className="h-[1px] bg-[#95bdee] my-1 mx-2"></div>
@@ -134,6 +166,7 @@ export function Taskbar() {
                   <StartMenuItemSmall 
                     icon="https://img.icons8.com/color/48/run-command.png" 
                     label="Run..." 
+                    onClick={() => { openWindow('terminal', 'Command Prompt'); setIsStartOpen(false); }}
                   />
                 </div>
               </div>
@@ -195,7 +228,7 @@ export function Taskbar() {
               `}
             >
               <img 
-                src={window.type === 'notepad' ? "https://img.icons8.com/color/48/notepad.png" : "https://img.icons8.com/color/48/opened-folder.png"} 
+                src={getTaskIcon(window.type)} 
                 className="w-4 h-4" 
                 alt="Icon" 
               />

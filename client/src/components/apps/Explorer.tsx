@@ -1,12 +1,14 @@
-import React from "react";
-import { useFiles, useDeleteFile } from "@/hooks/use-files";
+import React, { useState } from "react";
+import { useFiles, useDeleteFile, useCreateFile } from "@/hooks/use-files";
 import { useWindowManager } from "../WindowManager";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2, Trash2, Plus, FolderPlus } from "lucide-react";
 
 export function Explorer() {
   const { data: files, isLoading } = useFiles();
   const { openWindow } = useWindowManager();
   const deleteFile = useDeleteFile();
+  const createFile = useCreateFile();
+  const [isCreating, setIsCreating] = useState(false);
 
   if (isLoading) {
     return (
@@ -16,7 +18,34 @@ export function Explorer() {
     );
   }
 
-  const userFiles = files?.filter(f => f.type === 'file') || [];
+  const userFiles = files?.filter(f => f.type === 'file' || f.type === 'folder') || [];
+
+  const handleCreateFile = () => {
+    const fileName = prompt("Enter file name:");
+    if (fileName) {
+      createFile.mutate({
+        name: fileName,
+        type: "file",
+        icon: "notepad",
+        content: "",
+        positionX: 0,
+        positionY: 0
+      });
+    }
+  };
+
+  const handleCreateFolder = () => {
+    const folderName = prompt("Enter folder name:");
+    if (folderName) {
+      createFile.mutate({
+        name: folderName,
+        type: "folder",
+        icon: "folder",
+        positionX: 0,
+        positionY: 0
+      });
+    }
+  };
 
   return (
     <div className="flex flex-col h-full bg-white">
@@ -40,7 +69,12 @@ export function Explorer() {
                File and Folder Tasks
              </h3>
              <ul className="text-xs pl-5 space-y-1 text-[#d3e5fa] cursor-pointer">
-               <li className="hover:underline hover:text-white">Make a new folder</li>
+               <li className="hover:underline hover:text-white flex items-center gap-1" onClick={handleCreateFolder}>
+                 <FolderPlus size={12} /> Make a new folder
+               </li>
+               <li className="hover:underline hover:text-white flex items-center gap-1" onClick={handleCreateFile}>
+                 <Plus size={12} /> Create a new file
+               </li>
                <li className="hover:underline hover:text-white">Publish this folder to the Web</li>
                <li className="hover:underline hover:text-white">Share this folder</li>
              </ul>
@@ -52,7 +86,7 @@ export function Explorer() {
                Other Places
              </h3>
              <ul className="text-xs pl-5 space-y-1 text-[#d3e5fa] cursor-pointer">
-               <li className="hover:underline hover:text-white">My Computer</li>
+               <li className="hover:underline hover:text-white" onClick={() => openWindow('explorer', 'My Computer')}>My Computer</li>
                <li className="hover:underline hover:text-white">My Network Places</li>
              </ul>
           </div>
@@ -67,10 +101,20 @@ export function Explorer() {
               {userFiles.map((file) => (
                 <div 
                   key={file.id}
-                  className="group flex flex-col items-center gap-1 cursor-pointer p-2 hover:bg-blue-50 border border-transparent hover:border-blue-100 rounded"
-                  onDoubleClick={() => openWindow('notepad', file.name, file.id)}
+                  className="group relative flex flex-col items-center gap-1 cursor-pointer p-2 hover:bg-blue-50 border border-transparent hover:border-blue-100 rounded"
+                  onDoubleClick={() => {
+                    if (file.type === 'folder') {
+                      openWindow('explorer', file.name);
+                    } else {
+                      openWindow('notepad', file.name, file.id);
+                    }
+                  }}
                 >
-                  <img src="https://img.icons8.com/color/48/txt.png" alt="File" className="w-10 h-10" />
+                  <img 
+                    src={file.type === 'folder' ? "https://img.icons8.com/color/48/opened-folder.png" : "https://img.icons8.com/color/48/txt.png"} 
+                    alt="File" 
+                    className="w-10 h-10" 
+                  />
                   <span className="text-xs text-center line-clamp-2 w-full break-words group-hover:text-blue-600">
                     {file.name}
                   </span>
@@ -83,7 +127,7 @@ export function Explorer() {
                         deleteFile.mutate(file.id);
                       }
                     }}
-                    className="absolute top-0 right-0 p-1 opacity-0 group-hover:opacity-100 text-red-500 bg-white rounded-full shadow-sm"
+                    className="absolute top-0 right-0 p-1 opacity-0 group-hover:opacity-100 text-red-500 bg-white rounded-full shadow-sm z-10"
                     title="Delete"
                   >
                     <Trash2 size={12} />

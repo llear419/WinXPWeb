@@ -8,6 +8,10 @@ import { Explorer } from "./apps/Explorer";
 import { Browser } from "./apps/Browser";
 import { ErrorDialog } from "./apps/ErrorDialog";
 import Minesweeper from "./apps/Minesweeper";
+import Terminal from "./apps/Terminal";
+import ControlPanel from "./apps/ControlPanel";
+import EmailApp from "./apps/EmailApp";
+import PrintersFaxes from "./apps/PrintersFaxes";
 
 interface XPWindowProps {
   window: WindowInstance;
@@ -31,8 +35,29 @@ export function XPWindow({ window }: XPWindowProps) {
         return <ErrorDialog message={window.title} onClose={() => closeWindow(window.id)} />;
       case "game":
         return <Minesweeper />;
+      case "terminal":
+        return <Terminal />;
+      case "control-panel":
+        return <ControlPanel />;
+      case "email":
+        return <EmailApp />;
+      case "printers":
+        return <PrintersFaxes />;
       default:
         return <div className="p-4">Unknown Application</div>;
+    }
+  };
+
+  const getIcon = () => {
+    switch (window.type) {
+      case 'notepad': return "https://img.icons8.com/color/48/notepad.png";
+      case 'game': return "https://img.icons8.com/color/48/bomb.png";
+      case 'terminal': return "https://img.icons8.com/color/48/run-command.png";
+      case 'control-panel': return "https://img.icons8.com/color/48/control-panel.png";
+      case 'email': return "https://img.icons8.com/color/48/ms-outlook.png";
+      case 'printers': return "https://img.icons8.com/color/48/printer-door-open.png";
+      case 'browser': return "https://img.icons8.com/color/48/internet-explorer.png";
+      default: return "https://img.icons8.com/color/48/opened-folder.png";
     }
   };
 
@@ -66,7 +91,7 @@ export function XPWindow({ window }: XPWindowProps) {
         >
           <div className="flex items-center gap-2 text-white font-bold text-shadow-sm truncate">
             <img 
-              src={window.type === 'notepad' ? "https://img.icons8.com/color/48/notepad.png" : "https://img.icons8.com/color/48/opened-folder.png"} 
+              src={getIcon()} 
               className="w-4 h-4" 
               alt="Icon" 
             />

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { type File } from "@shared/schema";
 import { AnimatePresence } from "framer-motion";
 
-export type WindowType = "notepad" | "explorer" | "browser" | "error" | "game";
+export type WindowType = "notepad" | "explorer" | "browser" | "error" | "game" | "terminal" | "control-panel" | "email" | "printers";
 
 export interface WindowInstance {
   id: string;
