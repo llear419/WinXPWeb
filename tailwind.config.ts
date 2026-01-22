@@ -83,7 +83,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
+        sans: ["Tahoma", "Verdana", "Segoe UI", "sans-serif"],
+        display: ["Tahoma", "Verdana", "Segoe UI", "sans-serif"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
       },
