@@ -7,6 +7,7 @@ import { Notepad } from "./apps/Notepad";
 import { Explorer } from "./apps/Explorer";
 import { Browser } from "./apps/Browser";
 import { ErrorDialog } from "./apps/ErrorDialog";
+import Minesweeper from "./apps/Minesweeper";
 
 interface XPWindowProps {
   window: WindowInstance;
@@ -28,6 +29,8 @@ export function XPWindow({ window }: XPWindowProps) {
         return <Browser />;
       case "error":
         return <ErrorDialog message={window.title} onClose={() => closeWindow(window.id)} />;
+      case "game":
+        return <Minesweeper />;
       default:
         return <div className="p-4">Unknown Application</div>;
     }

@@ -17,11 +17,10 @@ function DesktopEnvironment() {
   return (
     <div className="w-screen h-screen overflow-hidden relative select-none crt-effect">
       {/* Wallpaper - Bliss */}
-      {/* HTML Comment for Unsplash: Classic green rolling hills wallpaper resembling XP Bliss */}
       <div 
         className="absolute inset-0 bg-cover bg-center z-0"
         style={{ 
-          backgroundImage: `url("https://images.unsplash.com/photo-1454502805904-41d318182f76?q=80&w=1920&auto=format&fit=crop")` 
+          backgroundImage: `url("/assets/bliss.jpg")` 
         }}
       />
       
@@ -52,10 +51,16 @@ function DesktopEnvironment() {
           x={10} y={280}
         />
         <DesktopIcon 
+          label="Minesweeper" 
+          icon="https://img.icons8.com/color/48/bomb.png" 
+          onDoubleClick={() => openWindow('game', 'Minesweeper')}
+          x={110} y={10}
+        />
+        <DesktopIcon 
           label="New Text Document" 
           icon="https://img.icons8.com/color/48/txt.png" 
           onDoubleClick={() => openWindow('notepad', 'Untitled.txt')}
-          x={110} y={10}
+          x={110} y={100}
         />
       </div>
 
